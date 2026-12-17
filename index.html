@@ -1,6 +1,7 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -9,41 +10,25 @@
 <title>J.A.R.V.I.S.</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;background:#030812;color:#dffaff;
- font-family:Arial,sans-serif;display:flex;justify-content:center;
- align-items:center;padding:20px;
-}
+body{margin:0;min-height:100vh;background:#030812;color:#dffaff;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:center;padding:20px}
 .app{width:100%;max-width:520px;text-align:center}
 h1{letter-spacing:8px;color:#65eaff;text-shadow:0 0 18px #00bfff}
 .subtitle{color:#8aaebd;margin-bottom:28px}
-.core{
- width:145px;height:145px;border:2px solid #35dfff;border-radius:50%;
- margin:25px auto;display:flex;align-items:center;justify-content:center;
- box-shadow:0 0 25px #008cff,inset 0 0 25px #008cff;
- animation:pulse 3s infinite;
-}
+.core{width:145px;height:145px;border:2px solid #35dfff;border-radius:50%;margin:25px auto;display:flex;align-items:center;justify-content:center;box-shadow:0 0 25px #008cff,inset 0 0 25px #008cff;animation:pulse 3s infinite}
 .core span{font-size:38px;color:#8ff5ff}
 @keyframes pulse{50%{box-shadow:0 0 45px #00cfff,inset 0 0 35px #008cff}}
-button{
- background:#06334a;color:#aaf5ff;border:1px solid #32dfff;
- border-radius:12px;padding:13px 22px;font-size:15px;cursor:pointer;
-}
+button{background:#06334a;color:#aaf5ff;border:1px solid #32dfff;border-radius:12px;padding:13px 18px;font-size:15px;cursor:pointer}
 button:disabled{opacity:.5}
 #chat{display:none;margin-top:25px;text-align:left}
-#messages{
- height:320px;overflow-y:auto;border:1px solid #16485e;
- border-radius:12px;padding:12px;background:#071321;margin-bottom:12px;
-}
-.msg{padding:10px 12px;margin:9px 0;border-radius:10px;line-height:1.45}
+#messages{height:320px;overflow-y:auto;border:1px solid #16485e;border-radius:12px;padding:12px;background:#071321;margin-bottom:12px}
+.msg{padding:10px 12px;margin:9px 0;border-radius:10px;line-height:1.45;overflow-wrap:anywhere}
 .user{background:#10384d;text-align:right}
 .jarvis{background:#10232e}
-.controls{display:flex;gap:8px}
-input{
- min-width:0;flex:1;background:#071321;color:white;
- border:1px solid #26738a;border-radius:10px;padding:13px;font-size:16px;
-}
-.status{color:#62dff5;font-size:13px;margin:15px}
+.controls{display:flex;gap:7px;align-items:center}
+input{min-width:0;flex:1;background:#071321;color:white;border:1px solid #26738a;border-radius:10px;padding:13px;font-size:16px}
+.status{color:#62dff5;font-size:13px;margin:15px 0;text-align:center}
+.voicebuttons{display:flex;gap:8px;margin-top:10px}
+.voicebuttons button{flex:1}
 </style>
 </head>
 <body>
@@ -53,19 +38,27 @@ input{
 <div class="core"><span>J</span></div>
 <div id="welcome">Добро пожаловать, Минкаил. Ваш персональный помощник готов к запуску.</div>
 <p><button id="start" onclick="startJarvis()">INITIALIZE</button></p>
+
 <div id="chat">
  <div id="messages">
   <div class="msg jarvis">JARVIS: Здравствуй, Минкаил. Я готов к работе.</div>
  </div>
  <div class="controls">
-  <input id="message" placeholder="Напиши сообщение..." autocomplete="off">
+  <input id="message" placeholder="Напиши или скажи сообщение..." autocomplete="off">
   <button id="send" onclick="sendMessage()">➤</button>
+ </div>
+ <div class="voicebuttons">
+  <button id="mic" onclick="toggleMic()">🎙️ МИКРОФОН</button>
+  <button onclick="stopSpeech()">🔇 ОСТАНОВИТЬ ГОЛОС</button>
  </div>
  <div class="status" id="status">JARVIS ONLINE</div>
 </div>
 </div>
+
 <script>
 const WORKER_URL="https://jarvis-ai.khalikov-minkail-a95.workers.dev";
+let recognition=null;
+let listening=false;
 
 function startJarvis(){
  document.getElementById("welcome").style.display="none";
@@ -74,14 +67,91 @@ function startJarvis(){
  document.getElementById("message").focus();
 }
 
+function addMessage(text,kind){
+ const messages=document.getElementById("messages");
+ const item=document.createElement("div");
+ item.className="msg "+kind;
+ item.textContent=text;
+ messages.appendChild(item);
+ messages.scrollTop=messages.scrollHeight;
+}
+
+function speak(text){
+ if(!("speechSynthesis" in window)){
+  document.getElementById("status").textContent="Озвучивание не поддерживается";
+  return;
+ }
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang="ru-RU";
+ utterance.rate=0.95;
+ utterance.pitch=0.9;
+
+ const voices=window.speechSynthesis.getVoices();
+ const russian=voices.filter(v=>v.lang.toLowerCase().startsWith("ru"));
+ const male=russian.find(v=>/male|муж|dmit|alex|pavel/i.test(v.name));
+ if(male)utterance.voice=male;
+ else if(russian.length)utterance.voice=russian[0];
+
+ window.speechSynthesis.speak(utterance);
+}
+
+function stopSpeech(){
+ if("speechSynthesis" in window)window.speechSynthesis.cancel();
+}
+
+function setupRecognition(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition)return false;
+
+ recognition=new SpeechRecognition();
+ recognition.lang="ru-RU";
+ recognition.continuous=false;
+ recognition.interimResults=false;
+
+ recognition.onstart=()=>{
+  listening=true;
+  document.getElementById("mic").textContent="🔴 СЛУШАЮ...";
+  document.getElementById("status").textContent="ГОВОРИ, МИНКАИЛ...";
+ };
+ recognition.onresult=(event)=>{
+  const transcript=event.results[0][0].transcript;
+  document.getElementById("message").value=transcript;
+  sendMessage();
+ };
+ recognition.onerror=(event)=>{
+  document.getElementById("status").textContent="Ошибка микрофона: "+event.error;
+ };
+ recognition.onend=()=>{
+  listening=false;
+  document.getElementById("mic").textContent="🎙️ МИКРОФОН";
+  if(document.getElementById("status").textContent==="ГОВОРИ, МИНКАИЛ...")
+   document.getElementById("status").textContent="JARVIS ONLINE";
+ };
+ return true;
+}
+
+function toggleMic(){
+ if(listening){
+  recognition.stop();
+  return;
+ }
+ if(!recognition && !setupRecognition()){
+  document.getElementById("status").textContent="Голосовой ввод не поддерживается. Используй микрофон клавиатуры iPhone.";
+  return;
+ }
+ try{recognition.start();}
+ catch(error){document.getElementById("status").textContent="Не удалось включить микрофон";}
+}
+
 async function sendMessage(){
  const input=document.getElementById("message");
  const button=document.getElementById("send");
  const status=document.getElementById("status");
- const messages=document.getElementById("messages");
  const message=input.value.trim();
  if(!message)return;
 
+ stopSpeech();
  addMessage("Ты: "+message,"user");
  input.value="";
  button.disabled=true;
@@ -95,8 +165,10 @@ async function sendMessage(){
   });
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||"Ошибка сервера");
-  addMessage("JARVIS: "+(data.reply||"Ответ пустой"),"jarvis");
+  const answer=data.reply||"Не удалось получить ответ.";
+  addMessage("JARVIS: "+answer,"jarvis");
   status.textContent="JARVIS ONLINE";
+  speak(answer);
  }catch(error){
   addMessage("JARVIS: Не удалось связаться с сервером. "+error.message,"jarvis");
   status.textContent="ОШИБКА СВЯЗИ";
@@ -105,19 +177,11 @@ async function sendMessage(){
  input.focus();
 }
 
-function addMessage(text,kind){
- const messages=document.getElementById("messages");
- const item=document.createElement("div");
- item.className="msg "+kind;
- item.textContent=text;
- messages.appendChild(item);
- messages.scrollTop=messages.scrollHeight;
-}
-
 document.getElementById("message").addEventListener("keydown",function(event){
  if(event.key==="Enter")sendMessage();
 });
 </script>
 </body>
 </html>
+
 
