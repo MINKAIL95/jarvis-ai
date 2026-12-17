@@ -1,0 +1,109 @@
+
+
+<!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>J.A.R.V.I.S.</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{
+
+ margin:0;min-height:100vh;background:#03070d;color:#e8faff;
+
+ font-family:Arial,sans-serif;display:flex;align-items:center;
+
+ justify-content:center;overflow:hidden;
+
+}
+
+.app{text-align:center;width:100%;padding:24px}
+
+h1{letter-spacing:9px;font-size:30px;color:#b9f4ff;
+
+ text-shadow:0 0 20px #00bfff}
+
+.status{color:#55cce9;font-size:12px;letter-spacing:4px}
+
+.core{
+
+ width:210px;height:210px;margin:55px auto;
+
+ border:2px solid #21c9ff;border-radius:50%;
+
+ box-shadow:0 0 20px #008cff, inset 0 0 30px #007bff;
+
+ display:flex;align-items:center;justify-content:center;
+
+ animation:pulse 3s infinite;
+
+}
+
+.inner{
+
+ width:135px;height:135px;border:2px solid #7beaff;
+
+ border-radius:50%;box-shadow:0 0 35px #00bfff;
+
+ background:radial-gradient(circle,#126a91,#04101d 70%);
+
+}
+
+@keyframes pulse{
+
+ 0%,100%{transform:scale(1);box-shadow:0 0 20px #008cff}
+
+ 50%{transform:scale(1.07);box-shadow:0 0 45px #00bfff}
+
+}
+
+p{color:#8cb9c9;font-size:14px}
+
+button{
+
+ background:#071d2b;color:#8eeaff;border:1px solid #20caff;
+
+ border-radius:25px;padding:14px 30px;font-size:14px;
+
+ letter-spacing:2px;margin-top:25px;
+
+}
+
+.footer{margin-top:65px;color:#416779;font-size:10px;letter-spacing:3px}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+ <h1>J.A.R.V.I.S.</h1>
+
+ <div class="status">PERSONAL AI SYSTEM</div>
+
+ <div class="core"><div class="inner"></div></div>
+
+ <p>Добро пожаловать, Минкаил.</p>
+
+ <p>Ваш персональный помощник готовится к запуску.</p>
+
+ <button onclick="alert('JARVIS ONLINE')">INITIALIZE</button>
+
+ <div class="footer">SYSTEM PROTOTYPE · VERSION 1.0</div>
+
+</div>
+
+</body>
+
+</html>
